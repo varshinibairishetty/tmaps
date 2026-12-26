@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RoadSense AI — Project Report</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm 17mm; }
+  :root {
+    --ink: #1c2430;
+    --muted: #5b6676;
+    --rule: #d5dbe3;
+    --navy: #14304f;
+    --amber: #c98a12;
+    --low: #2e7d4f; --med: #b7861a; --high: #c4581b; --crit: #a32020;
+    --wash: #f3f5f8;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 10.6pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; color: var(--navy); line-height: 1.2; }
+  h2 { font-size: 17pt; margin: 0 0 8pt; padding-top: 2pt; border-bottom: 2px solid var(--navy); padding-bottom: 4pt; }
+  h2 .n { color: var(--amber); margin-right: 8pt; }
+  h3 { font-size: 12.2pt; margin: 14pt 0 4pt; break-after: avoid; page-break-after: avoid; }
+  .tight { line-height: 1.38; }
+  .tight h3 { margin: 9pt 0 3pt; }
+  .tight .formula { margin: 4pt 0 6pt; padding: 6pt 10pt; }
+  .tight ul { margin-bottom: 5pt; }
+  .keep { break-inside: avoid; page-break-inside: avoid; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 17pt; }
+  li { margin-bottom: 2.5pt; }
+  section { page-break-before: always; }
+  section.flow { page-break-before: auto; margin-top: 18pt; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.6pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th { background: var(--navy); color: #fff; text-align: left; font-weight: 600; padding: 4pt 6pt; }
+  td { padding: 4pt 6pt; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--wash); }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #eef1f5; padding: 0 3pt; border-radius: 2pt; }
+  .formula { font-family: Cambria, Georgia, serif; font-size: 12pt; background: var(--wash); border-left: 4px solid var(--amber); padding: 8pt 12pt; margin: 6pt 0 10pt; }
+  .note { border: 1px solid var(--rule); border-left: 4px solid var(--navy); padding: 7pt 10pt; margin: 6pt 0 10pt; background: #fbfcfd; }
+  .warn { border-left-color: var(--high); }
+  .small { font-size: 9pt; color: var(--muted); }
+  a { color: var(--navy); word-break: break-all; }
+
+  /* Cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; page-break-before: auto; }
+  .cover .band { background: var(--navy); color: #fff; padding: 22mm 12mm 14mm; border-radius: 3pt; }
+  .cover .band .kicker { color: #f3c35c; font-size: 11pt; letter-spacing: .4pt; margin-bottom: 10pt; }
+  .cover h1 { color: #fff; font-size: 40pt; margin: 0 0 6pt; }
+  .cover .sub { font-size: 15pt; color: #dfe7f1; font-family: Cambria, Georgia, serif; max-width: 150mm; }
+  .lights { display: flex; gap: 7pt; margin-top: 18pt; }
+  .lights span { width: 15pt; height: 15pt; border-radius: 50%; display: inline-block; }
+  .cover .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 20pt; margin: 18pt 0; }
+  .cover .facts div { border-top: 2px solid var(--rule); padding-top: 5pt; }
+  .cover .facts b { display: block; color: var(--muted); font-weight: 400; font-size: 9pt; }
+  .cover .foot { font-size: 9pt; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 6pt; }
+
+  /* Contents */
+  .toc { columns: 2; column-gap: 22pt; padding: 0; list-style: none; }
+  .toc li { break-inside: avoid; padding: 3pt 0; border-bottom: 1px dotted var(--rule); }
+  .toc .n { color: var(--amber); font-weight: 700; display: inline-block; width: 22pt; }
+
+  /* Architecture diagram */
+  .arch { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin: 8pt 0 12pt; }
+  .box { border: 1.5px solid var(--navy); border-radius: 4pt; padding: 7pt 10pt; background: #fff; }
+  .box .t { font-weight: 700; color: var(--navy); }
+  .box .s { font-size: 9pt; color: var(--muted); }
+  .arrow { text-align: center; color: var(--amber); font-size: 9pt; padding: 3pt 0; }
+  .side { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8pt; }
+  .side .box { border-style: dashed; }
+
+  /* Flow steps */
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 4pt 0 6pt 30pt; border-bottom: 1px solid var(--rule); }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 4pt; width: 20pt; height: 20pt; border-radius: 50%; background: var(--navy); color: #fff; text-align: center; font-weight: 700; line-height: 20pt; font-size: 9.5pt; }
+
+  .levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin: 6pt 0 10pt; }
+  .levels div { color: #fff; padding: 7pt 8pt; border-radius: 3pt; }
+  .levels b { display: block; font-size: 12pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="band">
+    <div class="kicker">Final-year project report · Hyderabad, Telangana, India</div>
+    <h1>RoadSense AI</h1>
+    <div class="sub">Multimodal AI-Based Smart Traffic Management and Accident Risk Prediction System</div>
+    <div class="lights"><span style="background:#c0392b"></span><span style="background:#e0a412"></span><span style="background:#2e9d5c"></span></div>
+  </div>
+  <div>
+    <p style="font-size:12pt;max-width:160mm">A decision-support web application for a traffic control room. It analyses recorded traffic videos with AI, adds live weather and ward-level accident history, gives each location a risk score, raises alerts for high risk, and runs a virtual traffic signal timed by the Indian Roads Congress method.</p>
+    <div class="facts">
+      <div><b>Frontend</b>React 18 · Vite 7 · Leaflet · Recharts</div>
+      <div><b>Backend</b>Node.js 22 · Express · SQLite · Socket.IO</div>
+      <div><b>AI service</b>Python · FastAPI · YOLOv8 · OpenCV</div>
+      <div><b>Data</b>Open-Meteo · OpenStreetMap · police FIR study · Telangana Transport Dept.</div>
+      <div><b>Locations</b>HITEC City · Secunderabad · Miyapur · KPHB Colony · Khairatabad</div>
+      <div><b>Tests</b>1,117 automated tests passing + end-to-end smoke test</div>
+    </div>
+  </div>
+  <div class="foot">Report date: 21 December 2026. This report describes the finished system only. It is generated from the project repository (<span class="mono">docs/report/</span>).</div>
+</div>
+
+<!-- CONTENTS -->
+<section>
+  <h2>Contents</h2>
+  <ul class="toc">
+    <li><span class="n">1</span>Project overview</li>
+    <li><span class="n">2</span>System architecture</li>
+    <li><span class="n">3</span>How the system works, step by step</li>
+    <li><span class="n">4</span>The website pages</li>
+    <li><span class="n">5</span>Monitoring locations</li>
+    <li><span class="n">6</span>AI vehicle detection</li>
+    <li><span class="n">7</span>The risk score (Provisional Risk Index)</li>
+    <li><span class="n">8</span>Alerts and operator actions</li>
+    <li><span class="n">9</span>Virtual traffic signal</li>
+    <li><span class="n">10</span>Data sources — what we used and from where</li>
+    <li><span class="n">11</span>Data storage and database</li>
+    <li><span class="n">12</span>API reference</li>
+    <li><span class="n">13</span>Security and privacy</li>
+    <li><span class="n">14</span>Testing and results</li>
+    <li><span class="n">15</span>Installation and running</li>
+    <li><span class="n">16</span>Project folder structure</li>
+    <li><span class="n">17</span>Limitations</li>
+    <li><span class="n">18</span>What we did not use, and why</li>
+    <li><span class="n">19</span>Licences and credits</li>
+    <li><span class="n">20</span>Glossary</li>
+  </ul>
+
+</section>
+
+<section>
+  <h2><span class="n">1</span>Project overview</h2>
+  <h3>The problem</h3>
+  <p>A traffic control room has three kinds of information about road danger, and they usually sit apart:</p>
+  <ul>
+    <li><b>Traffic video</b> shows how busy a road is now, but nothing about its past.</li>
+    <li><b>Weather</b> shows if rain, fog or wind make driving harder.</li>
+    <li><b>Accident records</b> show where people have been killed before, but nothing about today.</li>
+  </ul>
+  <p>Looking at only one of them gives a partial picture. A score built from hidden or invented inputs misleads.</p>
+
+  <h3>Our solution</h3>
+  <p>RoadSense AI brings the three together in one website. For each monitoring location it:</p>
+  <ol>
+    <li>detects vehicles in a recorded traffic video with the YOLOv8 AI model;</li>
+    <li>fetches the weather at the video's place and time;</li>
+    <li>looks up the ward's recorded fatal pedestrian crashes;</li>
+    <li>combines them into one transparent 0–100 risk score with a level (Low, Medium, High, Critical);</li>
+    <li>raises an alert for High and Critical scores, which operators review and track;</li>
+    <li>runs a virtual 4-lane traffic signal whose green times follow Webster's method (IRC:93-1985).</li>
+  </ol>
+
+  <h3>Objectives</h3>
+  <ul>
+    <li>Accept recorded traffic videos safely and process them as tracked jobs.</li>
+    <li>Detect only real vehicles (car, motorcycle, bus, truck) and report only values the code can justify.</li>
+    <li>Attach weather and accident history with their source and time.</li>
+    <li>Explain every score: show each input's share and say which inputs are missing.</li>
+    <li>Keep everything free and local: one laptop, no paid service, no cloud.</li>
+  </ul>
+
+  <div class="note warn"><b>What RoadSense AI is not.</b> It does not control real traffic lights, does not show live CCTV, and does not dispatch police or ambulances. Its score describes how risky the conditions are; it is <b>not</b> the probability that an accident will happen.</div>
+</section>
+
+<!-- 2 ARCHITECTURE -->
+<section>
+  <h2><span class="n">2</span>System architecture</h2>
+  <p>The system has three services. Each does one job and talks to the next over HTTP.</p>
+  <div class="arch">
+    <div class="box"><div class="t">Browser — operator or admin</div><div class="s">Opens http://localhost:5000</div></div>
+    <div class="arrow">▼ REST /api/* and Socket.IO (live job updates)</div>
+    <div class="box"><div class="t">Frontend — React 18 + Vite 7</div><div class="s">Pages, map (Leaflet + OpenStreetMap), charts (Recharts). Built into static files that the backend serves.</div></div>
+    <div class="arrow">▼</div>
+    <div class="box"><div class="t">Backend — Node.js 22 + Express, port 5000</div><div class="s">Login (JWT), database (SQLite), weather and road speed, risk score, alerts, virtual signal, video library.</div></div>
+    <div class="arrow">▼ HTTP POST /detect (video path)</div>
+    <div class="box"><div class="t">AI service — Python + FastAPI, port 8000</div><div class="s">Opens the video with OpenCV, detects vehicles with YOLOv8, tracks them, returns counts and boxes. Holds no users or alerts.</div></div>
+  </div>
+  <p class="small" style="margin-bottom:4pt">Outside services used by the backend:</p>
+  <div class="side">
+    <div class="box"><div class="t">Open-Meteo</div><div class="s">Weather (free, no key)</div></div>
+    <div class="box"><div class="t">TomTom Traffic Flow</div><div class="s">Road speed (optional key)</div></div>
+    <div class="box"><div class="t">OpenStreetMap</div><div class="s">Map tiles in the browser</div></div>
+  </div>
+
+  <h3>Technology used</h3>
+  <table>
+    <tr><th>Part</th><th>Technology</th><th>Why we chose it</th></tr>
+    <tr><td>Frontend</td><td>React 18, Vite 7, React Router 7, Leaflet + React-Leaflet, Recharts, socket.io-client</td><td>Fast single-page app; free map and chart libraries</td></tr>
+    <tr><td>Backend</td><td>Node.js 22, Express 4, Socket.IO 4, better-sqlite3, jsonwebtoken, bcryptjs, dotenv, cors</td><td>Simple REST server; SQLite needs no database server</td></tr>
+    <tr><td>AI service</td><td>Python 3.12, FastAPI, Uvicorn, Ultralytics YOLOv8, OpenCV, PyTorch</td><td>YOLOv8 is a fast, accurate, pre-trained vehicle detector</td></tr>
+    <tr><td>Testing</td><td>Jest + Supertest (backend), pytest (AI), Vitest (frontend), a custom end-to-end smoke script</td><td>Automatic checks for every part</td></tr>
+  </table>
+
+  <h3>Design rules we followed</h3>
+  <ul>
+    <li><b>One job per service.</b> The frontend only talks to the backend. The backend never loads AI weights. The AI service has no users or alerts.</li>
+    <li><b>One detection path:</b> backend → <code>POST /detect</code> → <code>detector.py</code>.</li>
+    <li><b>One risk formula,</b> kept in <code>backend/utils/riskIndex.js</code> (R) and <code>riskCalculator.js</code> (T), with T mirrored in <code>ai-service/risk_calculator.py</code>.</li>
+    <li><b>No invented values.</b> Every number is either observed (from the video), derived (by a documented formula), or retrieved (from a named source with its time). A missing input is shown as missing.</li>
+  </ul>
+</section>
+
+<!-- 3 FLOW -->
+<section>
+  <h2><span class="n">3</span>How the system works, step by step</h2>
+  <h3>A. Analysing a video (the main flow)</h3>
+  <ol class="steps">
+    <li><b>Upload.</b> On the Analyses page the operator chooses a video, its location, its lane (optional) and the date and time it was recorded (India time, IST).</li>
+    <li><b>Safety checks.</b> The backend checks the file type (<code>.mp4</code>, <code>.avi</code>, <code>.mov</code>) by its extension and its first bytes, checks the size (≤ 100 MB), and saves it under a server-made name.</li>
+    <li><b>Job created.</b> A database row records the video, and an analysis job starts as <i>queued</i>. The page shows it at once.</li>
+    <li><b>AI detection.</b> The job becomes <i>running</i>. The backend calls the AI service <code>POST /detect</code>. YOLOv8 looks at every 5th frame (up to 200 frames) and returns the vehicles in each frame, their boxes and the vehicle mix.</li>
+    <li><b>Traffic level T.</b> From the detections the traffic sub-index T (0–100) is calculated.</li>
+    <li><b>Weather W.</b> The backend asks Open-Meteo for the rain, visibility and wind at that location and that hour, saves the reading, and calculates W.</li>
+    <li><b>Accident history H.</b> The location's ward crash count gives H.</li>
+    <li><b>Risk score R.</b> T, H and W are combined into R and a level. The assessment is saved with every input, its share of the score, and any missing input.</li>
+    <li><b>Alert.</b> If the level is High or Critical, an alert is created with its reasons.</li>
+    <li><b>Live update.</b> The job becomes <i>succeeded</i> (or <i>failed</i>, with the error). The page updates live through Socket.IO.</li>
+    <li><b>Review.</b> The operator opens the assessment: score, level, traffic, weather, history, vehicle mix, score breakdown, and the video with boxes drawn on it.</li>
+  </ol>
+
+  <h3>B. Running the virtual signal</h3>
+  <ol class="steps">
+    <li>On the Signals page the operator picks a location and gives each lane (North, East, South, West) a video: an analysed upload or any of the 7 project videos (it is analysed on choice).</li>
+    <li>When a lane's green starts, the backend reads how many vehicles are in that lane's video at that moment.</li>
+    <li>Webster's formula turns the four lane counts into a cycle length and a green time per lane.</li>
+    <li>The lamps change Green → Yellow (3 s) → All-red (2 s) → next lane, with a countdown. An operator can give a lane the next green early.</li>
+  </ol>
+</section>
+
+<!-- 4 PAGES -->
+<section>
+  <h2><span class="n">4</span>The website pages</h2>
+  <table>
+    <tr><th style="width:22%">Page</th><th>What the user sees and can do</th></tr>
+    <tr><td><b>Login</b></td><td>Email and password. Two roles: <b>admin</b> (everything, including deletions) and <b>operator</b> (uploads, alerts, signal changes). There is no self-registration.</td></tr>
+    <tr><td><b>Command Center</b></td><td>Greeting with date and time (IST); key numbers; risk map of the five locations; current weather and road speed per location (with Open-Meteo credit); risk trend chart over time.</td></tr>
+    <tr><td><b>Analyses</b></td><td>Upload form (video, location, lane, recording time). Job list with live status, a cancel option while uploading, and links to results. Admins can delete a video file or a whole analysis.</td></tr>
+    <tr><td><b>Assessment detail</b></td><td>Risk score and level; traffic level; weather readings with source and time; accident history; vehicle mix; score breakdown showing each input's share; warning when an input is missing; video playback with detection boxes.</td></tr>
+    <tr><td><b>Signals</b></td><td>Location picker; four lanes, each with its video playing, its vehicle count and its lamp; countdown; cycle length; override buttons. Each lane's video is chosen from a list of all videos.</td></tr>
+    <tr><td><b>Alerts</b></td><td>Alert list with filters (status, level, location); each alert's reasons; buttons to change status; notes; full action history (who did what, when).</td></tr>
+    <tr><td><b>Traffic Map</b></td><td>Map of Hyderabad with each location coloured by its latest risk level; locations not yet assessed are shown as such. The OpenStreetMap credit sits behind a small "i" button.</td></tr>
+  </table>
+  <p>Every page has a <b>Refresh</b> button that spins and then shows "Updated" or "Refresh failed". All times on screen are India time (IST, UTC+05:30).</p>
+
+  <section class="flow">
+  <h2><span class="n">5</span>Monitoring locations</h2>
+  <p>Five locations in Hyderabad. Each map point is a real OpenStreetMap feature, and each location's ward was found from OpenStreetMap's GHMC ward borders.</p>
+  <table>
+    <tr><th>Location</th><th>Map point (OpenStreetMap)</th><th>Latitude, longitude</th><th>GHMC ward</th></tr>
+    <tr><td>HITEC City (Cyber Towers Junction)</td><td>way/435248359</td><td>17.4516, 78.3811</td><td>104 Kondapur</td></tr>
+    <tr><td>Secunderabad (Clock Tower)</td><td>node/321710524</td><td>17.4409, 78.4986</td><td>150 Monda Market</td></tr>
+    <tr><td>Miyapur (X Roads, NH 65)</td><td>node/7836396286</td><td>17.4967, 78.3633</td><td>108 Miyapur</td></tr>
+    <tr><td>KPHB Colony (JNTU, NH 65)</td><td>node/11736385868</td><td>17.4958, 78.3949</td><td>114 KPHB Colony</td></tr>
+    <tr><td>Khairatabad (Metro Station)</td><td>node/289582025</td><td>17.4130, 78.4611</td><td>91 Khairatabad</td></tr>
+  </table>
+  <p class="small">Earlier candidates Gachibowli, Kukatpally and Punjagutta were replaced because the study publishes no exact crash count for their wards; Madhapur was retired by the owner. Old records that point to them are kept.</p>
+  </section>
+</section>
+
+<!-- 6 AI -->
+<section>
+  <h2><span class="n">6</span>AI vehicle detection</h2>
+  <h3>The model</h3>
+  <p>We use <b>YOLOv8</b> ("You Only Look Once", version 8) by Ultralytics. It is pre-trained on the <b>COCO</b> dataset (everyday images with 80 object types). <b>We did not train or fine-tune any model</b>; we use the published weights.</p>
+  <table>
+    <tr><th>Setting</th><th>Risk analysis</th><th>Signal lane counts</th></tr>
+    <tr><td>Model file</td><td><code>yolov8n.pt</code> (nano, fastest)</td><td><code>yolov8m.pt</code> (medium, finds more small vehicles); falls back to nano if missing</td></tr>
+    <tr><td>Confidence threshold</td><td>0.40</td><td>0.25</td></tr>
+    <tr><td>Image size</td><td>default (640)</td><td>1280</td></tr>
+    <tr><td>Frames used</td><td>every 5th frame, up to 200 frames</td><td>every 3rd frame</td></tr>
+  </table>
+  <p><b>Vehicle classes kept:</b> car, motorcycle, bus and truck (COCO ids 2, 3, 5, 7). People, animals and other objects are ignored.</p>
+
+  <h3>How a video is processed</h3>
+  <ol>
+    <li>The path is checked: it must be inside <code>videos/</code>, <code>ai-service/uploads/</code> or <code>ai-service/sample_video/</code>.</li>
+    <li>OpenCV opens the video and checks it has frames and a valid frame rate.</li>
+    <li>For each sampled frame, YOLOv8 returns boxes with a class and a confidence.</li>
+    <li>Two trackers link boxes across frames: an overlap tracker (IoU) and a motion tracker that predicts where each vehicle moves. They give an <i>estimate</i> of how many different vehicles passed.</li>
+    <li>The service returns: vehicles per sampled frame, the average, the vehicle mix, the boxes per frame, and the tracking estimate (labelled as an estimate).</li>
+  </ol>
+  <p>The model is loaded once when the service starts and reused for every request.</p>
+  <div class="note"><b>What we do not output:</b> vehicle speed, queue length or number plates. These cannot be measured reliably from an uncalibrated recorded video, so the system does not claim them.</div>
+</section>
+
+<!-- 7 RISK -->
+<section class="tight">
+  <h2><span class="n">7</span>The risk score (Provisional Risk Index)</h2>
+  <p>The score is a number from 0 to 100 that compares how risky conditions are at a location. It combines three inputs: <b>T</b> (traffic, from the video), <b>H</b> (accident history), and <b>W</b> (weather). Method version: <code>pri-2</code>.</p>
+
+  <h3>Traffic level T (0–100)</h3>
+  <div class="formula">T = min(100, 0.55·D + 0.20·V + 0.15·M + 0.10·P)</div>
+  <ul>
+    <li><b>D (density)</b> = vehicles per frame ÷ 25 × 100 (25 vehicles in view counts as full).</li>
+    <li><b>V (volume)</b> = average vehicles × 4.</li>
+    <li><b>M (heavy-vehicle mix)</b> = (trucks × 2 + buses × 1.5 + motorcycles × 1.2) ÷ vehicles × 100.</li>
+    <li><b>P (congestion penalty)</b> = applies when density is above 70%.</li>
+  </ul>
+
+  <h3>Weather level W (0–100)</h3>
+  <ul>
+    <li>Rain: min(50, 15 + 6 × mm of rain in the hour).</li>
+    <li>Visibility: below 3 km adds 35; below 6 km adds 15.</li>
+    <li>Wind: 35 km/h or more adds 15.</li>
+  </ul>
+
+  <h3>Accident history H (0–100)</h3>
+  <div class="formula">H = ward's fatal pedestrian crashes (2017–2019) ÷ 33 × 100</div>
+  <p>33 is the highest ward in the source study (Ward 59 Mailardevpally), so the worst ward scores 100.</p>
+
+  <h3>Final score R</h3>
+  <div class="formula">R = min(100, (0.60·T + 0.40·H) ÷ (sum of the weights of the inputs present) + 0.25·W)</div>
+  <p>Traffic and history form the base (60% and 40%). Bad weather adds up to 25 points on top, because good weather should not lower the risk.</p>
+
+  <div class="levels">
+    <div style="background:var(--low)"><b>Low</b>below 35</div>
+    <div style="background:var(--med)"><b>Medium</b>35 – 66</div>
+    <div style="background:var(--high)"><b>High</b>67 – 84</div>
+    <div style="background:var(--crit)"><b>Critical</b>85 and above</div>
+  </div>
+
+  <div style="break-before: page; page-break-before: always;"></div>
+  <h3 style="margin-top:0">Missing inputs</h3>
+  <ul>
+    <li><b>No T</b> (video failed): no score is given; the page says "Insufficient data".</li>
+    <li><b>No H:</b> the base is T alone.</li>
+    <li><b>No W:</b> nothing is added; W is listed as missing.</li>
+  </ul>
+  <p>Nothing is ever filled in with a guessed value. The page shows how complete the score is and which input is missing.</p>
+
+  <h3>Worked examples (calculated by the system's own code)</h3>
+  <table>
+    <tr><th>Case</th><th>T</th><th>H</th><th>W</th><th>Calculation</th><th>R</th><th>Level</th></tr>
+    <tr><td>HITEC City, heavy traffic, dry</td><td>83</td><td>69.7</td><td>0</td><td>0.60×83 + 0.40×69.7 + 0 = 49.8 + 27.9</td><td>78</td><td>High</td></tr>
+    <tr><td>Same, weather unavailable</td><td>83</td><td>69.7</td><td>—</td><td>same base; W missing (80% complete)</td><td>78</td><td>High</td></tr>
+    <tr><td>History unavailable, rain</td><td>50</td><td>—</td><td>40</td><td>50 ÷ 1.0 + 0.25×40 = 50 + 10</td><td>60</td><td>Medium</td></tr>
+  </table>
+  <div class="note warn">The weights (0.60, 0.40, 0.25 and the T sub-weights) and the level limits are <b>our design choices</b>. They were not learned from data, because no labelled Hyderabad accident data was available. The score has not been tested against real accident outcomes.</div>
+</section>
+
+<!-- 8 ALERTS -->
+<section>
+  <h2><span class="n">8</span>Alerts and operator actions</h2>
+  <p>Every assessment with a <b>High</b> or <b>Critical</b> level automatically creates one alert. The alert stores why it was raised: the score, the inputs and any missing data.</p>
+  <h3>Alert status flow</h3>
+  <table>
+    <tr><th>From</th><th>Can move to</th></tr>
+    <tr><td>New</td><td>Under Review, Dismissed</td></tr>
+    <tr><td>Under Review</td><td>Escalated, Resolved, Dismissed</td></tr>
+    <tr><td>Escalated</td><td>Resolved, Dismissed</td></tr>
+    <tr><td>Resolved</td><td>Under Review (reopen)</td></tr>
+    <tr><td>Dismissed</td><td>Under Review (reopen)</td></tr>
+  </table>
+  <p>Any other move is refused. Every status change and every note is saved as an <b>operator action</b> with the user's id (taken from the login token, never from the form) and the time. This gives a full audit trail on each alert.</p>
+  <div class="note">Alerts are decision support. The system suggests where to look; people decide what to do. Nothing is dispatched automatically.</div>
+
+  <section class="flow">
+  <h2><span class="n">9</span>Virtual traffic signal</h2>
+  <p>Each location has a simulated 4-lane signal. The order is North → East → South → West. Each lane plays its own video, and the green times follow <b>Webster's method</b> as given in <b>IRC:93-1985</b>, "Guidelines on Design and Installation of Road Traffic Signals" (Indian Roads Congress), Appendix 3.</p>
+  <h3>Formula</h3>
+  <ul>
+    <li><b>Lost time</b> L = 4 phases × (3 s yellow + 2 s all-red + 4 s reaction) = <b>36 s</b>. At High risk the all-red is 4 s, so L = 44 s.</li>
+    <li><b>Cycle</b> C = 1.5·L + 5 + 2·(total vehicles), rounded up to a multiple of 5 s, at most <b>120 s</b>.</li>
+    <li><b>Green per lane</b> = its share of (C − L) by its vehicle count, plus 4 s, at least <b>16 s</b>.</li>
+    <li><b>Lane count</b> = average vehicles in view in that lane's video over the 2 seconds before its green starts.</li>
+    <li>A lane with no video or count gets the minimum green.</li>
+  </ul>
+  <h3>Example (calculated by the system's own code)</h3>
+  <table>
+    <tr><th>Case</th><th>North</th><th>East</th><th>South</th><th>West</th><th>Cycle</th><th>Greens (s)</th></tr>
+    <tr><td>Normal</td><td>12</td><td>8</td><td>5</td><td>3</td><td>115 s</td><td>38 / 27 / 18 / 16</td></tr>
+    <tr><td>High risk</td><td>12</td><td>8</td><td>5</td><td>3</td><td>120 s (capped from 127)</td><td>37 / 26 / 18 / 16</td></tr>
+    <tr><td>East has no video</td><td>12</td><td>—</td><td>5</td><td>3</td><td>100 s</td><td>42 / 16 / 20 / 16</td></tr>
+  </table>
+  <p class="small">The signal is a simulation on recorded video. It controls no real traffic light, and it counts vehicles without PCU (vehicle-type) weighting.</p>
+  </section>
+</section>
+
+<!-- 10 DATA -->
+<section>
+  <h2><span class="n">10</span>Data sources — what we used and from where</h2>
+  <table>
+    <tr><th>#</th><th>Data</th><th>Source</th><th>Used for</th></tr>
+    <tr><td>1</td><td>Traffic videos</td><td>7 free stock clips: 6 very likely from Pexels, 1 from YouTube</td><td>Detection, traffic level T, signal lanes</td></tr>
+    <tr><td>2</td><td>Detection model</td><td>Ultralytics YOLOv8, pre-trained on COCO</td><td>Finding vehicles</td></tr>
+    <tr><td>3</td><td>Weather</td><td>Open-Meteo API</td><td>Weather level W, live weather panel</td></tr>
+    <tr><td>4</td><td>Road speed</td><td>TomTom Traffic Flow API (optional)</td><td>Live panel only, not in the score</td></tr>
+    <tr><td>5</td><td>Accident history</td><td>The Footpath Initiative, "Pedestrian Safety in Hyderabad 2017-19"</td><td>History level H</td></tr>
+    <tr><td>6</td><td>State accident totals</td><td>Telangana Transport Department</td><td>Background only</td></tr>
+    <tr><td>7</td><td>Coordinates and wards</td><td>OpenStreetMap</td><td>Map points, ward lookup</td></tr>
+    <tr><td>8</td><td>Map tiles</td><td>OpenStreetMap</td><td>Maps</td></tr>
+    <tr><td>9</td><td>Signal method</td><td>IRC:93-1985 (Webster)</td><td>Green times</td></tr>
+    <tr><td>10</td><td>Risk weights and levels</td><td>Our own design choices</td><td>Combining T, H, W</td></tr>
+  </table>
+
+  <h3>1. Traffic videos</h3>
+  <p>Seven recorded road-traffic clips, downloaded as free stock footage (Pexels and YouTube) by the project owner and copied into <code>videos/</code> on 21 Dec 2026 (originals unchanged). They are <b>not filmed in Hyderabad</b>; they demonstrate and test the system.</p>
+  <table>
+    <tr><th>Video</th><th>Original download name</th><th>Source</th></tr>
+    <tr><td>Video 1</td><td>14359967-uhd_3840_2160_30fps.mp4</td><td>Very likely Pexels: <a href="https://www.pexels.com/video/14359967/">pexels.com/video/14359967</a></td></tr>
+    <tr><td>Video 2</td><td>5681670-hd_1920_1080_30fps.mp4</td><td>Very likely Pexels: <a href="https://www.pexels.com/video/5681670/">pexels.com/video/5681670</a></td></tr>
+    <tr><td>Video 3</td><td>3800731-hd_1920_1080_25fps.mp4</td><td>Very likely Pexels: <a href="https://www.pexels.com/video/3800731/">pexels.com/video/3800731</a></td></tr>
+    <tr><td>Video 4</td><td>16320458_2160_3840_30fps.mp4</td><td>Very likely Pexels: <a href="https://www.pexels.com/video/16320458/">pexels.com/video/16320458</a></td></tr>
+    <tr><td>Video 5</td><td>19946592-hd_1920_1080_30fps.mp4</td><td>Very likely Pexels: <a href="https://www.pexels.com/video/19946592/">pexels.com/video/19946592</a></td></tr>
+    <tr><td>Video 6</td><td>17678510_360_640_25fps.mp4</td><td>Very likely Pexels: <a href="https://www.pexels.com/video/17678510/">pexels.com/video/17678510</a></td></tr>
+    <tr><td>Video 7</td><td>"Cars Moving On Road" (360p)</td><td>YouTube, free stock-footage upload by Riley Kearl</td></tr>
+  </table>
+  <p class="small">Evidence: videos 1–6 follow the Pexels download name pattern (1 and 5 are also packaged by Vimeo, which hosts Pexels videos); video 7 stores the title "Cars Moving On Road Stock Footage - Free Download" and the artist "Riley Kearl" and was packaged by Google (YouTube). The Pexels pages could not be opened to confirm, so videos 1–6 are marked "very likely".</p>
+
+  <h3>2. Weather — Open-Meteo</h3>
+  <p><a href="https://open-meteo.com">open-meteo.com</a>, free, no key. For each analysed video the hourly <code>precipitation</code>, <code>visibility</code> and <code>wind_speed_10m</code> at the recording time and the location's coordinates. The forecast API is used for recent dates and the archive API for older dates (the archive has no visibility). Licence CC BY 4.0, non-commercial; the credit is shown in the app.</p>
+
+  <h3>3. Road speed — TomTom (optional)</h3>
+  <p>TomTom Traffic Flow API, only when <code>TOMTOM_API_KEY</code> is set. Shows current and free-flow speed on the dashboard. Not used in the score; the app works without it.</p>
+
+  <h3>4. Accident history — The Footpath Initiative study</h3>
+  <table>
+    <tr><td style="width:28%"><b>Study</b></td><td>"Pedestrian Safety in Hyderabad 2017-19", The Footpath Initiative</td></tr>
+    <tr><td><b>What it counts</b></td><td>Fatal road crashes that killed a pedestrian, per GHMC ward, 2017–2019</td></tr>
+    <tr><td><b>Original data</b></td><td>Police FIRs (First Information Reports), obtained by the study team through RTI; five GHMC zones (LB Nagar zone not covered)</td></tr>
+    <tr><td><b>Table used</b></td><td>"GHMC wards with the highest number of pedestrian crashes (2017-2019)", top 15 wards</td></tr>
+    <tr><td><b>Where we read it</b></td><td><a href="https://newsmeter.in/crossing-a-road-most-fatal-at-miyapur-nh65-charminar-irr-in-ghmc-pedestrian-crashes-report">newsmeter.in — crossing a road most fatal at Miyapur NH65 …</a></td></tr>
+    <tr><td><b>Study summary</b></td><td><a href="https://citizenmatters.in/accident-and-pedestrian-death-analysis-in-hyderabad-by-footpath-initiative">citizenmatters.in — accident and pedestrian death analysis …</a></td></tr>
+    <tr><td><b>Collected</b></td><td>21 Dec 2026 (the study's own website no longer opens)</td></tr>
+    <tr><td><b>Stored in</b></td><td><code>backend/reference/hyderabad_ward_pedestrian_fatal_crashes_2017_2019.json</code> — all 15 rows; the program checks that each row's three years add up to its total</td></tr>
+  </table>
+  <table>
+    <tr><th>Location</th><th>Ward</th><th>2017 / 2018 / 2019</th><th>Total</th><th>H</th></tr>
+    <tr><td>HITEC City</td><td>104 Kondapur</td><td>8 / 3 / 12</td><td>23</td><td>69.7</td></tr>
+    <tr><td>Miyapur</td><td>108 Miyapur</td><td>1 / 6 / 4</td><td>11</td><td>33.3</td></tr>
+    <tr><td>Khairatabad</td><td>91 Khairatabad</td><td>4 / 6 / 1</td><td>11</td><td>33.3</td></tr>
+    <tr><td>KPHB Colony</td><td>114 KPHB Colony</td><td>1 / 4 / 5</td><td>10</td><td>30.3</td></tr>
+    <tr><td>Secunderabad</td><td>150 Monda Market</td><td>1 / 5 / 4</td><td>10</td><td>30.3</td></tr>
+  </table>
+
+  <h3>5. Telangana state accident totals (background only)</h3>
+  <p>Transport Department, Government of Telangana, "Details of Road Accidents in Telangana", <a href="https://www.transport.telangana.gov.in/html/statistics_accident.html">transport.telangana.gov.in/html/statistics_accident.html</a>, collected 17 Dec 2026. Yearly accidents, deaths and injuries for the whole state, 2014–2024, stored in <code>backend/reference/telangana_transport_accident_totals.json</code>. Shown as background only; not used in any score and never split into locations.</p>
+
+  <h3>6. OpenStreetMap</h3>
+  <p>Location points (feature ids in section 5), ward borders for the ward lookup (Overpass and Nominatim queries), and the map tiles (<code>tile.openstreetmap.org</code>). © OpenStreetMap contributors, ODbL licence.</p>
+
+  <h3>7. IRC:93-1985</h3>
+  <p>Indian Roads Congress, "Guidelines on Design and Installation of Road Traffic Signals". Appendix 3 gives Webster's cycle formula, the lost time per phase and the minimum green used in section 9.</p>
+
+  <p class="small">The same information, kept up to date, is in <code>docs/DATA_SOURCES.md</code> in the repository.</p>
+</section>
+
+<!-- 11 STORAGE -->
+<section>
+  <h2><span class="n">11</span>Data storage and database</h2>
+  <p>The backend uses a <b>SQLite</b> database file, <code>backend/data/roadsense.db</code>. It is created on first start; migrations in <code>backend/db/migrations/</code> build the tables. The file is not uploaded to GitHub.</p>
+  <table>
+    <tr><th>Table</th><th>What it holds</th></tr>
+    <tr><td>locations</td><td>The monitoring locations: name, coordinates and their source, status (active or retired)</td></tr>
+    <tr><td>video_assets</td><td>Each uploaded video: server-made file name, original name, size, location, lane, recording time</td></tr>
+    <tr><td>analysis_jobs</td><td>One AI job per video, its status and the AI result</td></tr>
+    <tr><td>weather_records</td><td>The weather reading used for each assessment, with its provider and time</td></tr>
+    <tr><td>risk_assessments</td><td>The score, level, T/W/H, each input's share and missing inputs</td></tr>
+    <tr><td>alerts</td><td>One alert per High or Critical assessment, with reasons and status</td></tr>
+    <tr><td>operator_actions</td><td>Every alert status change and note, with user id and time</td></tr>
+    <tr><td>signal_lane_videos</td><td>Which video or count each signal lane uses</td></tr>
+    <tr><td>users, accident_records, accident_location_links</td><td>In the schema but empty: accounts are kept in <code>backend/data/users.json</code>, and no verified individual accident records are available</td></tr>
+  </table>
+  <h3>Other stored data</h3>
+  <ul>
+    <li><b>Accounts:</b> <code>backend/data/users.json</code> — email, bcrypt password hash, role.</li>
+    <li><b>Uploaded videos:</b> <code>ai-service/uploads/</code>, server-made names.</li>
+    <li><b>Reference data</b> (in Git): <code>backend/reference/</code> — ward crash table and state totals.</li>
+  </ul>
+  <p>All times are stored in UTC and shown in IST.</p>
+
+  <h3>Settings (<code>backend/.env</code>)</h3>
+  <table>
+    <tr><th>Setting</th><th>Meaning</th></tr>
+    <tr><td>PORT, CORS_ORIGIN</td><td>Server port (5000) and allowed browser addresses</td></tr>
+    <tr><td>JWT_SECRET, JWT_EXPIRES_IN</td><td>Login token secret (≥ 32 characters) and lifetime</td></tr>
+    <tr><td>MAX_UPLOAD_MB, UPLOAD_DIR, UPLOAD_RETENTION_DAYS</td><td>Upload limit, folder, and optional automatic deletion of old video files</td></tr>
+    <tr><td>TOMTOM_API_KEY, OPENWEATHER_API_KEY</td><td>Optional provider keys</td></tr>
+    <tr><td>AI_SERVICE_URL, AI_TIMEOUT_MS</td><td>Where the AI service runs and how long a job may take</td></tr>
+    <tr><td>DATA_DIR, DB_PATH</td><td>Data folder and database file</td></tr>
+    <tr><td>SEED_ADMIN_* / SEED_OPERATOR_*</td><td>Create the first admin and operator accounts</td></tr>
+  </table>
+</section>
+
+<!-- 12 API -->
+<section>
+  <h2><span class="n">12</span>API reference</h2>
+  <p>"Login" = needs a valid token. "Admin" / "Operator" = role required.</p>
+  <table>
+    <tr><th style="width:44%">Method and path</th><th style="width:14%">Access</th><th>Purpose</th></tr>
+    <tr><td>POST /api/auth/login</td><td>Public</td><td>Sign in, get a token</td></tr>
+    <tr><td>GET /api/auth/me</td><td>Login</td><td>Current user</td></tr>
+    <tr><td>GET /health, /api/health</td><td>Public</td><td>Server health</td></tr>
+    <tr><td>POST /api/analyses</td><td>Login</td><td>Upload a video and start a job</td></tr>
+    <tr><td>GET /api/analyses, /api/analyses/:id</td><td>Login</td><td>Job list, one job</td></tr>
+    <tr><td>GET /api/analyses/:id/video, /boxes</td><td>Login</td><td>The video and its detection boxes</td></tr>
+    <tr><td>DELETE /api/analyses/:id/video</td><td>Admin</td><td>Delete only the video file</td></tr>
+    <tr><td>DELETE /api/analyses/:id</td><td>Admin</td><td>Delete a whole analysis</td></tr>
+    <tr><td>GET /api/assessments, /summary, /:id</td><td>Login</td><td>Risk assessments and counts per level</td></tr>
+    <tr><td>GET /api/alerts, /api/alerts/:id</td><td>Login</td><td>Alerts</td></tr>
+    <tr><td>PATCH /api/alerts/:id/status</td><td>Login</td><td>Change an alert's status</td></tr>
+    <tr><td>POST / GET /api/alerts/:id/actions</td><td>Login</td><td>Add a note / read the history</td></tr>
+    <tr><td>GET /api/signals/:locationId</td><td>Login</td><td>Signal state</td></tr>
+    <tr><td>POST /api/signals/:locationId/override</td><td>Admin, Operator</td><td>Give a lane the next green</td></tr>
+    <tr><td>POST …/lanes/:lane/video</td><td>Admin, Operator</td><td>Use an analysed video for a lane</td></tr>
+    <tr><td>POST …/lanes/:lane/library-video</td><td>Admin, Operator</td><td>Use a project video for a lane</td></tr>
+    <tr><td>POST …/lanes/:lane/count</td><td>Admin, Operator</td><td>Type a lane count</td></tr>
+    <tr><td>GET /api/video-library</td><td>Login</td><td>List of project videos</td></tr>
+    <tr><td>GET /api/system/status</td><td>Login</td><td>AI service and model ready?</td></tr>
+    <tr><td>GET /api/locations</td><td>Public</td><td>The locations</td></tr>
+    <tr><td>GET /api/risk/location/:locationId</td><td>Public</td><td>Live weather and road speed</td></tr>
+    <tr><td>GET /api/accidents/statistics</td><td>Public</td><td>Telangana yearly totals</td></tr>
+    <tr><td>GET /api/accidents/historical[/:locationId]</td><td>Public</td><td>Accident history</td></tr>
+  </table>
+  <p><b>Live event:</b> <code>analysis_job_updated</code> (Socket.IO), sent only to logged-in users.<br>
+  <b>AI service (port 8000):</b> <code>GET /</code>, <code>GET /health</code>, <code>POST /detect</code>.</p>
+</section>
+
+<!-- 13 SECURITY + 14 TESTING -->
+<section>
+  <h2><span class="n">13</span>Security and privacy</h2>
+  <ul>
+    <li>Passwords are hashed with <b>bcrypt</b> (10 rounds) and never logged or returned.</li>
+    <li>Login gives a <b>JWT</b> token. Every data route and every change needs it; deletions need the admin role.</li>
+    <li>The user recorded on an alert action comes from the token, never from the form.</li>
+    <li>Uploads: size limit, type checked by content, server-made names, folder confined; client file names are never trusted.</li>
+    <li>Secrets live only in <code>.env</code> files, which Git ignores; <code>.env.example</code> lists names with placeholders.</li>
+    <li>No face recognition and no number-plate reading.</li>
+    <li>Admins can delete a video or a whole analysis; old video files can be deleted automatically with <code>UPLOAD_RETENTION_DAYS</code>.</li>
+  </ul>
+
+  <section class="flow">
+  <h2><span class="n">14</span>Testing and results</h2>
+  <p>Final run on 21 December 2026, after the last cleanup:</p>
+  <table>
+    <tr><th>Check</th><th>Command</th><th>Result</th></tr>
+    <tr><td>Backend (Jest + Supertest)</td><td><code>cd backend; npm test</code></td><td>34 suites, <b>856 passed</b></td></tr>
+    <tr><td>AI service (pytest)</td><td><code>python -m pytest tests/ -q</code></td><td><b>111 passed</b>, 1 skipped</td></tr>
+    <tr><td>Frontend (Vitest)</td><td><code>npm --prefix frontend test</code></td><td>19 files, <b>150 passed</b></td></tr>
+    <tr><td>Frontend build</td><td><code>npm --prefix frontend run build</code></td><td>Success</td></tr>
+    <tr><td>End-to-end smoke</td><td><code>node scripts/e2e-smoke.mjs</code></td><td><b>11 passed</b>, 0 failed, 1 not exercised*</td></tr>
+    <tr><td>Dependency audit</td><td><code>npm audit</code></td><td>0 vulnerabilities</td></tr>
+  </table>
+  <p class="small">* The smoke test's sample clip scores Low, so the "alert raised" step is not reached; alert creation is covered by the backend tests.</p>
+  <h3>What the tests cover</h3>
+  <ul>
+    <li><b>Backend:</b> login and roles; upload checks; job flow; risk formula and levels; weather; accident history; alerts and status rules; signal timing; video library; database failure handling; health check; that no demo data or removed routes remain.</li>
+    <li><b>AI service:</b> path safety; file-type checks; detection output; traffic sub-index; signal counting; trackers.</li>
+    <li><b>Frontend:</b> every page renders; dashboard; upload and cancel; assessment detail; partial-score warning; alert history; signals; refresh button; date and time formatting; licence credits; session expiry.</li>
+    <li><b>Smoke test:</b> starts a real AI service and backend with temporary data, logs in, uploads a real video, waits for the job, checks the assessment, and cleans up.</li>
+  </ul>
+  </section>
+</section>
+
+<!-- 15 RUN + 16 STRUCTURE -->
+<section>
+  <h2><span class="n">15</span>Installation and running</h2>
+  <p><b>Needs:</b> Node.js 20.19+ or 22.12+ (tested 22.15.1) and Python 3.10+ (tested 3.12.10). Windows PowerShell commands:</p>
+  <table>
+    <tr><th>Step</th><th>Command</th></tr>
+    <tr><td>Backend packages</td><td><code>cd backend; npm install; copy .env.example .env</code></td></tr>
+    <tr><td>Edit settings</td><td>Set <code>JWT_SECRET</code> and the <code>SEED_*</code> accounts in <code>backend/.env</code></td></tr>
+    <tr><td>Frontend</td><td><code>cd frontend; npm install; npm run build</code></td></tr>
+    <tr><td>AI service</td><td><code>cd ai-service; python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt</code></td></tr>
+    <tr><td>Start AI service</td><td><code>.\.venv\Scripts\python.exe -m uvicorn main:app --port 8000</code></td></tr>
+    <tr><td>Start website</td><td><code>cd backend; npm start</code> → open http://localhost:5000</td></tr>
+  </table>
+  <p class="small"><code>yolov8n.pt</code> downloads automatically on first use. <code>yolov8m.pt</code> (for signal counts) is downloaded from the Ultralytics releases and placed in <code>ai-service/</code>.</p>
+
+  <section>
+  <h2><span class="n">16</span>Project folder structure</h2>
+  <table>
+    <tr><th style="width:30%">Folder</th><th>Contents</th></tr>
+    <tr><td><code>frontend/src/pages</code></td><td>The seven pages</td></tr>
+    <tr><td><code>frontend/src/components</code></td><td>Map, panels, charts, buttons, credits</td></tr>
+    <tr><td><code>frontend/src/services</code></td><td><code>api.js</code> and <code>socket.js</code> — the only link to the backend</td></tr>
+    <tr><td><code>backend/server.js</code></td><td>All routes</td></tr>
+    <tr><td><code>backend/services</code></td><td>Analysis jobs, assessments, weather, traffic, accident history, signal, video library, retention</td></tr>
+    <tr><td><code>backend/repositories</code></td><td>Database access per table</td></tr>
+    <tr><td><code>backend/utils</code></td><td>Risk formula, signal timing, login helpers, upload parser</td></tr>
+    <tr><td><code>backend/db</code></td><td>Database connection and migrations</td></tr>
+    <tr><td><code>backend/reference</code></td><td>Ward crash table and state totals</td></tr>
+    <tr><td><code>ai-service/</code></td><td><code>main.py</code> (API), <code>detector.py</code> (YOLO), <code>tracker.py</code>, <code>motion_tracker.py</code>, <code>risk_calculator.py</code>, <code>config.py</code></td></tr>
+    <tr><td><code>ai-service/events</code></td><td>Research-only tool that extracts motion features from video segments; not used by the website or the score</td></tr>
+    <tr><td><code>scripts/</code></td><td>End-to-end smoke test</td></tr>
+    <tr><td><code>videos/</code></td><td>The 7 demonstration videos (not in Git)</td></tr>
+    <tr><td><code>docs/</code></td><td>Methodology, data sources, signal notes, database, tests, limits, task log, this report</td></tr>
+  </table>
+  </section>
+</section>
+
+<!-- 17 LIMITS + 18 NOT USED -->
+<section>
+  <h2><span class="n">17</span>Limitations</h2>
+  <ul>
+    <li><b>Videos are not from Hyderabad.</b> The 7 clips are stock footage. Their scores show how the system works; they are not evidence about the chosen location.</li>
+    <li><b>Weights are design choices.</b> 0.60 / 0.40 / 0.25 and the T sub-weights were not learned from data. The score has not been validated against real accidents.</li>
+    <li><b>History is per ward, 2017–2019,</b> not per junction, and only fatal pedestrian crashes. LB Nagar zone is not covered.</li>
+    <li><b>Recorded video, not live CCTV.</b> Counts describe the moment the video was recorded.</li>
+    <li><b>Detection limits.</b> YOLOv8 is trained on general images; crowded Indian traffic, auto-rickshaws, night and rain can lower accuracy. The unique-vehicle count is an estimate.</li>
+    <li><b>Signal simulation.</b> No PCU weighting and no saturation-flow survey; it shows the method, not a field-ready timing plan.</li>
+    <li><b>Free services.</b> Open-Meteo is for non-commercial use; OpenStreetMap tiles are for light use only.</li>
+    <li><b>Location coordinates</b> are approximate points; speed limits are unverified.</li>
+  </ul>
+
+  <section class="flow">
+  <h2><span class="n">18</span>What we did not use, and why</h2>
+  <table>
+    <tr><th style="width:38%">Item</th><th>Reason</th></tr>
+    <tr><td>UK STATS19 accident data and an XGBoost model trained on it</td><td>UK roads are not Hyderabad roads; removed</td></tr>
+    <tr><td>Accident video datasets (IITH, ACCIDENT, TU-DAT, TAD, CADP, RAD and others)</td><td>None had a clear licence plus both accident and normal fixed-camera video; nothing downloaded</td></tr>
+    <tr><td>Hyderabad Traffic Police, NCRB, MoRTH statistics</td><td>City or national totals only; no location detail for the score</td></tr>
+    <tr><td>iRAD / eDAR individual crash records</td><td>Need official authorisation</td></tr>
+    <tr><td>Demo data, sample accident records, demo scenarios</td><td>Made-up; removed so the system shows only real data</td></tr>
+    <tr><td>Old incidents, notifications, webhooks, camera grid, analytics page, live-traffic broadcast</td><td>Replaced by assessments, alerts and the dashboard; removed</td></tr>
+    <tr><td>Self-registration</td><td>Accounts are created by the admin</td></tr>
+  </table>
+  </section>
+</section>
+
+<!-- 19 LICENCES + 20 GLOSSARY -->
+<section>
+  <h2><span class="n">19</span>Licences and credits</h2>
+  <table>
+    <tr><th style="width:30%">Component</th><th>Licence / terms</th></tr>
+    <tr><td>Ultralytics YOLOv8</td><td>AGPL-3.0 — sharing or serving the app over a network brings AGPL obligations</td></tr>
+    <tr><td>OpenStreetMap data and tiles</td><td>© OpenStreetMap contributors, ODbL; OSMF Tile Usage Policy. Credit shown behind the "i" button on each map</td></tr>
+    <tr><td>Open-Meteo</td><td>CC BY 4.0, non-commercial free use. Credit shown in the app</td></tr>
+    <tr><td>TomTom</td><td>Developer terms of the key holder</td></tr>
+    <tr><td>Footpath Initiative study</td><td>Cited as the source of the ward crash counts</td></tr>
+    <tr><td>Telangana Transport Department</td><td>Reproduced accurately with source, as its copyright policy allows</td></tr>
+    <tr><td>React, React Router, Recharts, socket.io-client</td><td>MIT</td></tr>
+    <tr><td>Leaflet / react-leaflet</td><td>BSD-2-Clause / Hippocratic-2.1</td></tr>
+    <tr><td>Demonstration videos</td><td>Stock-site licence; not redistributed with the code</td></tr>
+  </table>
+
+  <section>
+  <h2><span class="n">20</span>Glossary</h2>
+  <table>
+    <tr><th style="width:26%">Term</th><th>Meaning</th></tr>
+    <tr><td>YOLOv8</td><td>An AI model that finds and labels objects in an image in one pass</td></tr>
+    <tr><td>COCO</td><td>A public image dataset with 80 object types, used to pre-train YOLOv8</td></tr>
+    <tr><td>Confidence threshold</td><td>The minimum certainty (0–1) for a detection to be kept</td></tr>
+    <tr><td>IoU</td><td>Intersection over Union: how much two boxes overlap; used to link boxes across frames</td></tr>
+    <tr><td>T, W, H, R</td><td>Traffic level, weather level, accident history level, final risk score</td></tr>
+    <tr><td>Provisional Risk Index</td><td>Our 0–100 score; "provisional" because it is not yet validated</td></tr>
+    <tr><td>Webster's method</td><td>A standard formula for signal cycle length from traffic demand and lost time</td></tr>
+    <tr><td>IRC:93-1985</td><td>The Indian Roads Congress guideline for traffic signals</td></tr>
+    <tr><td>Lost time (L)</td><td>Seconds per cycle when no lane moves (yellow, all-red, reaction)</td></tr>
+    <tr><td>PCU</td><td>Passenger Car Unit: weights a bus or truck as more than one car</td></tr>
+    <tr><td>FIR / RTI</td><td>First Information Report (police record) / Right to Information request</td></tr>
+    <tr><td>GHMC ward</td><td>An administrative area of the Greater Hyderabad Municipal Corporation</td></tr>
+    <tr><td>JWT</td><td>JSON Web Token: the signed login token</td></tr>
+    <tr><td>bcrypt</td><td>A slow, salted password-hashing method</td></tr>
+    <tr><td>SQLite</td><td>A database stored in one file, with no server</td></tr>
+    <tr><td>Socket.IO</td><td>Live two-way messages between server and browser</td></tr>
+    <tr><td>IST</td><td>India Standard Time, UTC+05:30</td></tr>
+  </table>
+  </section>
+</section>
+
+</body>
+</html>

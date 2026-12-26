@@ -1,0 +1,85 @@
+/* src/styles/pages/alerts.css — Operator alerts page (T6.5) and the legacy Rt alert strip (AlertBanner). */
+
+/* ── Filter bar ─────────────────────────────────────────────────────────── */
+.rs-alerts-filterbar { gap: var(--rs-s5); align-items: flex-end; }
+.rs-alerts-filter { display: flex; flex-direction: column; gap: 6px; }
+.rs-alerts-filters .rs-panel__body { padding-top: var(--rs-s4); padding-bottom: var(--rs-s4); }
+
+/* ── Layout: list left, detail right; stacked below 1024px ──────────────── */
+.rs-alerts-layout {
+  display: grid; gap: var(--rs-s5);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: start;
+}
+@media (max-width: 1024px) { .rs-alerts-layout { grid-template-columns: minmax(0, 1fr); } }
+.rs-alerts-detailcol { min-width: 0; }
+
+/* ── Alert list: each row is a lane with a signal-coloured edge ─────────── */
+.rs-alerts-list { list-style: none; margin: 0; padding: 0; }
+.rs-alerts-list > li + li { border-top: 1px solid var(--rs-line); }
+.rs-alerts-item {
+  --lane: var(--rs-grey);
+  width: 100%; display: flex; align-items: center; gap: var(--rs-s3);
+  padding: var(--rs-s3) var(--rs-s4) var(--rs-s3) 0;
+  background: transparent; border: 0; color: inherit; text-align: left; cursor: pointer;
+  font: inherit;
+  transition: background var(--rs-fast) var(--rs-ease);
+}
+.rs-alerts-item.is-high { --lane: var(--rs-risk-high); }
+.rs-alerts-item.is-critical { --lane: var(--rs-risk-critical); }
+.rs-alerts-item:hover { background: rgba(47,128,255,0.05); }
+.rs-alerts-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--rs-cyan); }
+.rs-alerts-item.is-selected { background: rgba(34,211,238,0.07); }
+.rs-alerts-item__lane {
+  align-self: stretch; width: 4px; flex: none; border-radius: 0 3px 3px 0;
+  background: var(--lane); opacity: 0.55;
+}
+.rs-alerts-item.is-selected .rs-alerts-item__lane { opacity: 1; box-shadow: 0 0 12px var(--lane); }
+.rs-alerts-item__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.rs-alerts-item__loc { font-size: var(--rs-fs-sm); color: var(--rs-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-alerts-item__time { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: var(--rs-fs-xs); color: var(--rs-text-3); flex: none; }
+.rs-alerts-mono { font-family: var(--rs-font-mono); font-size: 0.75rem; color: var(--rs-text-2); overflow-wrap: anywhere; }
+.rs-alerts-skel { display: flex; flex-direction: column; gap: 8px; padding: var(--rs-s4); }
+.rs-alerts-pager { justify-content: space-between; width: 100%; }
+
+/* ── Detail ─────────────────────────────────────────────────────────────── */
+.rs-alerts-detail--critical { border-color: color-mix(in srgb, var(--rs-risk-critical) 45%, var(--rs-line-2)); }
+.rs-alerts-section-title {
+  margin: 0 0 var(--rs-s3); font-size: var(--rs-fs-xs); font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--rs-text-3);
+}
+.rs-alerts-subhead { margin: var(--rs-s3) 0 var(--rs-s2); font-size: var(--rs-fs-sm); font-weight: 650; color: var(--rs-text-2); }
+.rs-alerts-reasons { gap: var(--rs-s3); }
+.rs-alerts-factors td, .rs-alerts-factors th { padding-left: var(--rs-s3); padding-right: var(--rs-s3); }
+.rs-alerts-missing { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--rs-s2); font-size: var(--rs-fs-sm); color: var(--rs-text-2); }
+.rs-alerts-missing li { display: flex; gap: var(--rs-s2); align-items: baseline; }
+.rs-alerts-link { display: inline-flex; align-items: center; gap: 4px; color: var(--rs-cyan); font-weight: 600; text-decoration: none; }
+.rs-alerts-link:hover { text-decoration: underline; }
+.rs-alerts-link:focus-visible { outline: 2px solid var(--rs-cyan); outline-offset: 2px; border-radius: 4px; }
+.rs-alerts-actions { display: flex; flex-direction: column; gap: var(--rs-s3); padding-top: var(--rs-s4); border-top: 1px solid var(--rs-line); }
+.rs-alerts-confirm {
+  display: flex; flex-direction: column; gap: var(--rs-s3);
+  padding: var(--rs-s3) var(--rs-s4); border-radius: var(--rs-radius);
+  border: 1px dashed var(--rs-amber); background: var(--rs-amber-dim); font-size: var(--rs-fs-sm);
+}
+.rs-alerts-live:empty { display: none; }
+.rs-alerts-note { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--rs-text-2); }
+
+/* ── Legacy Rt alert strip (AlertBanner, under the top bar) ─────────────── */
+.rs-alerts-strip {
+  --tone: var(--rs-risk-high);
+  position: sticky; top: var(--rs-topbar-h); z-index: 29;
+  display: flex; align-items: center; gap: var(--rs-s3); flex-wrap: wrap;
+  padding: var(--rs-s2) var(--rs-s5);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 22%, var(--rs-bg-2)) 0%, var(--rs-bg-2) 70%);
+  border-bottom: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  font-size: var(--rs-fs-sm); color: var(--rs-text);
+}
+.rs-alerts-strip--critical { --tone: var(--rs-risk-critical); }
+.rs-alerts-strip__signal { width: 10px; height: 10px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 10px var(--tone); flex: none; }
+.rs-alerts-strip__text { flex: 1; min-width: 220px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--rs-s2); }
+.rs-alerts-strip__actions { display: flex; align-items: center; gap: var(--rs-s2); }
+@media (max-width: 640px) { .rs-alerts-strip { padding: var(--rs-s2) var(--rs-s3); } }
+
+/* Keeps a linked alert clear of the sticky top bar when it is scrolled into view. */
+#rs-alert-detail { scroll-margin-top: 90px; }

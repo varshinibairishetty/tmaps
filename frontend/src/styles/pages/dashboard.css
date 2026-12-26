@@ -1,0 +1,91 @@
+/* src/styles/pages/dashboard.css
+ *
+ * Command Center (Dashboard) and its panels: hero, indicator strip, feeds, trend chart.
+ */
+
+/* ── Hero ─────────────────────────────────────────────────────────────── */
+.rs-dashboard-hero { padding-block: var(--rs-s8); }
+.rs-dashboard-hero__inner {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: var(--rs-s6); flex-wrap: wrap;
+}
+.rs-dashboard-hero__greeting { margin: var(--rs-s3) 0 0; font-size: var(--rs-fs-md); color: var(--rs-text); font-weight: 600; }
+.rs-dashboard-hero__sub { margin: var(--rs-s2) 0 0; max-width: 62ch; font-size: var(--rs-fs-sm); color: var(--rs-text-2); line-height: 1.55; }
+.rs-dashboard-hero__actions { display: flex; flex-wrap: wrap; gap: var(--rs-s2); }
+@media (max-width: 640px) {
+  .rs-dashboard-hero__actions { width: 100%; }
+  .rs-dashboard-hero__actions .rs-btn { flex: 1 1 100%; }
+}
+
+/* ── Indicator strip (one panel, divided cells — not a card wall) ─────── */
+.rs-dashboard-indicators {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rs-dashboard-indicator {
+  display: flex; flex-direction: column; gap: var(--rs-s2);
+  padding: var(--rs-s5); border-left: 1px solid var(--rs-line); min-width: 0;
+}
+.rs-dashboard-indicator:first-child { border-left: 0; }
+.rs-dashboard-indicator .rs-metric__value { font-size: 1.75rem; }
+.rs-dashboard-indicator__note { font-size: var(--rs-fs-xs); color: var(--rs-text-2); font-variant-numeric: tabular-nums; }
+.rs-dashboard-indicator__skeleton { width: 64px; height: 28px; }
+@media (max-width: 1100px) {
+  .rs-dashboard-indicators { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rs-dashboard-indicator:nth-child(3) { border-left: 0; }
+  .rs-dashboard-indicator:nth-child(n + 3) { border-top: 1px solid var(--rs-line); }
+}
+@media (max-width: 560px) {
+  .rs-dashboard-indicators { grid-template-columns: minmax(0, 1fr); }
+  .rs-dashboard-indicator { border-left: 0; }
+  .rs-dashboard-indicator + .rs-dashboard-indicator { border-top: 1px solid var(--rs-line); }
+}
+
+/* ── Map panel ───────────────────────────────────────────────────────── */
+.rs-dashboard-mapwrap { display: flex; flex-direction: column; gap: var(--rs-s3); padding: var(--rs-s3); }
+.rs-dashboard-mapwrap .rs-riskmap { border-radius: var(--rs-radius); }
+@media (max-width: 640px) {
+  .rs-dashboard-mapwrap .rs-riskmap { height: 340px !important; }
+}
+.rs-dashboard-side { gap: var(--rs-s5); min-width: 0; }
+
+/* On wide screens the map fills its panel, so it ends level with the feeds beside it. */
+@media (min-width: 1201px) {
+  .rs-dashboard-mappanel { display: flex; flex-direction: column; }
+  .rs-dashboard-mappanel .rs-panel__body { flex: 1; display: flex; flex-direction: column; }
+  .rs-dashboard-mapwrap { flex: 1; }
+  .rs-dashboard-mapwrap .rs-riskmap { flex: 1 0 460px; }
+  .rs-dashboard-mapwrap .leaflet-container { position: absolute; inset: 0; }
+}
+
+/* Category table beside the trend: the table's footer stays at the bottom edge. */
+#rs-dashboard-categories { display: flex; flex-direction: column; }
+#rs-dashboard-categories .rs-panel__body { flex: 1; }
+
+/* ── Feeds (activity + alerts) ───────────────────────────────────────── */
+.rs-dashboard-feed { list-style: none; margin: 0; padding: 0; }
+.rs-dashboard-feed__item { border-bottom: 1px solid var(--rs-line); }
+.rs-dashboard-feed__item:last-child { border-bottom: 0; }
+.rs-dashboard-feed__link {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: var(--rs-s3) var(--rs-s4); color: inherit; text-decoration: none;
+  transition: background var(--rs-fast) var(--rs-ease);
+}
+.rs-dashboard-feed__link:hover { background: rgba(47, 128, 255, 0.05); }
+.rs-dashboard-feed__link:focus-visible { outline: 2px solid var(--rs-cyan); outline-offset: -2px; }
+.rs-dashboard-feed__top { display: flex; align-items: center; justify-content: space-between; gap: var(--rs-s3); flex-wrap: wrap; }
+.rs-dashboard-feed__title { font-weight: 650; color: var(--rs-text); font-size: var(--rs-fs-sm); min-width: 0; overflow-wrap: anywhere; }
+.rs-dashboard-feed__meta { display: flex; flex-wrap: wrap; gap: 2px var(--rs-s3); font-size: var(--rs-fs-xs); color: var(--rs-text-3); }
+
+/* ── Trend chart ─────────────────────────────────────────────────────── */
+.rs-dashboard-trend-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--rs-s4); flex-wrap: wrap; }
+.rs-dashboard-trend-head > p { max-width: 70ch; }
+.rs-dashboard-trend-select { flex: 1 1 100%; min-width: 0; }
+.rs-dashboard-chart { width: 100%; height: 300px; }
+.rs-dashboard-band { width: 14px; height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--c) 30%, transparent); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
+.rs-dashboard-tooltip {
+  background: var(--rs-surface); border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius);
+  padding: var(--rs-s2) var(--rs-s3); box-shadow: var(--rs-shadow-lg); font-size: var(--rs-fs-sm); color: var(--rs-text);
+}
+.rs-dashboard-details summary { cursor: pointer; font-size: var(--rs-fs-xs); color: var(--rs-text-2); font-weight: 600; padding: var(--rs-s1) 0; }
+.rs-dashboard-details summary:focus-visible { outline: none; box-shadow: var(--rs-focus); border-radius: 4px; }
+.rs-dashboard-details[open] summary { margin-bottom: var(--rs-s2); }
+.rs-dashboard-details .rs-table-wrap { max-height: 280px; overflow: auto; border: 1px solid var(--rs-line); border-radius: var(--rs-radius); }

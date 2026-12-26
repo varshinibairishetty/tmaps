@@ -1,0 +1,53 @@
+{
+  "dataset_id": "footpath-initiative-hyderabad-ward-fatal-pedestrian-crashes-2017-2019",
+  "study_title": "Pedestrian Safety in Hyderabad 2017-19",
+  "publisher": "The Footpath Initiative",
+  "method_published": "Counts of fatal road crashes that killed pedestrians, taken from police First Information Reports (FIRs) obtained through RTI. Covers five GHMC zones (Charminar, Khairatabad, Serilingampally, Secunderabad, Kukatpally). LB Nagar zone is not covered.",
+  "metric": "fatal_pedestrian_crashes",
+  "reporting_period": { "from_year": 2017, "to_year": 2019 },
+  "source_url": "https://newsmeter.in/crossing-a-road-most-fatal-at-miyapur-nh65-charminar-irr-in-ghmc-pedestrian-crashes-report",
+  "source_table": "GHMC wards with the highest number of pedestrian crashes (2017-2019), image published in the article above (Source: The Footpath Initiative)",
+  "source_table_image_url": "https://newsmeter.in/wp-content/uploads/2020/08/New-Project-2020-08-28T095835.869.jpg",
+  "secondary_source_url": "https://citizenmatters.in/accident-and-pedestrian-death-analysis-in-hyderabad-by-footpath-initiative",
+  "original_study_url": "http://footpathinitiative.org/wp-content/uploads/2020/08/Pedestrian-Safety-in-Hyderabad-2017-19_FootpathInitiative.pdf",
+  "original_study_note": "The original study site did not resolve on 2026-12-21, so the counts were read from the table image above.",
+  "retrieved_on": "2026-12-21",
+  "data_category": "published_study_aggregate",
+  "source_observations": [
+    "The table lists only the 15 wards with the most crashes, sorted by total. Wards outside it have 10 or fewer crashes, but their exact counts are not published in the available source, so they are not recorded here.",
+    "Ward 59 Mailardevpally (33) is the highest ward count in the study; it is used to scale ward counts to 0-100."
+  ],
+  "scale": {
+    "method": "level = round(ward_total / max_ward_total * 100, 1)",
+    "max_ward_total": 33,
+    "max_ward": "Ward 59 Mailardevpally"
+  },
+  "wards": [
+    { "ward_no": 59,  "name": "Mailardevpally",     "zone": "Charminar",       "y2017": 11, "y2018": 11, "y2019": 11, "total": 33 },
+    { "ward_no": 104, "name": "Kondapur",           "zone": "Serilingampally", "y2017": 8,  "y2018": 3,  "y2019": 12, "total": 23 },
+    { "ward_no": 118, "name": "Fateh Nagar",        "zone": "Kukatpally",      "y2017": 3,  "y2018": 9,  "y2019": 4,  "total": 16 },
+    { "ward_no": 61,  "name": "Attapur",            "zone": "Charminar",       "y2017": 6,  "y2018": 3,  "y2019": 5,  "total": 14 },
+    { "ward_no": 60,  "name": "Rajendra Nagar",     "zone": "Charminar",       "y2017": 4,  "y2018": 0,  "y2019": 8,  "total": 12 },
+    { "ward_no": 123, "name": "Hydernagar",         "zone": "Kukatpally",      "y2017": 6,  "y2018": 1,  "y2019": 5,  "total": 12 },
+    { "ward_no": 110, "name": "Chandanagar",        "zone": "Serilingampally", "y2017": 1,  "y2018": 5,  "y2019": 6,  "total": 12 },
+    { "ward_no": 91,  "name": "Khairatabad",        "zone": "Khairatabad",     "y2017": 4,  "y2018": 6,  "y2019": 1,  "total": 11 },
+    { "ward_no": 112, "name": "Ramachandrapuram",   "zone": "Serilingampally", "y2017": 2,  "y2018": 4,  "y2019": 5,  "total": 11 },
+    { "ward_no": 108, "name": "Miyapur",            "zone": "Serilingampally", "y2017": 1,  "y2018": 6,  "y2019": 4,  "total": 11 },
+    { "ward_no": 115, "name": "Balaji Nagar",       "zone": "Kukatpally",      "y2017": 3,  "y2018": 4,  "y2019": 4,  "total": 11 },
+    { "ward_no": 78,  "name": "Gunfoundry",         "zone": "Khairatabad",     "y2017": 3,  "y2018": 5,  "y2019": 2,  "total": 10 },
+    { "ward_no": 150, "name": "Monda Market",       "zone": "Secunderabad",    "y2017": 1,  "y2018": 5,  "y2019": 4,  "total": 10 },
+    { "ward_no": 148, "name": "Ramgopalpet",        "zone": "Secunderabad",    "y2017": 5,  "y2018": 1,  "y2019": 4,  "total": 10 },
+    { "ward_no": 114, "name": "KPHB Colony",        "zone": "Kukatpally",      "y2017": 1,  "y2018": 4,  "y2019": 5,  "total": 10 }
+  ],
+  "location_wards": {
+    "method": "Each location is matched to the one GHMC ward that contains its saved coordinates, looked up in OpenStreetMap on 2026-12-21 (Overpass is_in and/or Nominatim reverse at zoom 14). Neighbouring wards are not used. Since D98 every active location lies in a ward with a published count.",
+    "links": [
+      { "location_id": "hitec-city",   "ward_no": 104, "ward_name": "Kondapur",     "osm": "relation/7853545", "lookup": "overpass is_in" },
+      { "location_id": "miyapur",      "ward_no": 108, "ward_name": "Miyapur",      "osm": "relation/7853540", "lookup": "overpass is_in and nominatim reverse zoom 14" },
+      { "location_id": "kphb-colony",  "ward_no": 114, "ward_name": "KPHB Colony",  "osm": "relation/7853539", "lookup": "overpass area query and nominatim reverse zoom 14" },
+      { "location_id": "khairatabad",  "ward_no": 91,  "ward_name": "Khairatabad",  "osm": "relation/7848799", "lookup": "overpass is_in and nominatim reverse zoom 14" },
+      { "location_id": "secunderabad", "ward_no": 150, "ward_name": "Monda Market", "osm": "relation/7857838", "lookup": "overpass is_in" }
+    ],
+    "retired_locations_note": "Gachibowli (Ward 105), Kukatpally (Ward 122 Vivekananda Nagar Colony) and Punjagutta (Ward 97 Somajiguda) were retired by D98 because their ward counts are not published (the study only says fewer than 10). They have no link, so they get no history value."
+  }
+}

@@ -1,0 +1,27 @@
+# ai-service/requirements.txt
+#
+# Python dependencies for the RoadSense AI Vision Service.
+#
+# Install everything inside ai-service/.venv with:
+#   pip install -r requirements.txt
+
+# ── Web framework ────────────────────────────────────────────────────────
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+
+# ── Computer vision & detection ──────────────────────────────────────────
+ultralytics>=8.0.0
+opencv-python>=4.8.0
+
+# ── Data validation ──────────────────────────────────────────────────────
+pydantic>=2.0.0
+
+# ── Utilities & Realtime Transport ───────────────────────────────────────
+python-multipart>=0.0.6
+python-socketio[client]>=5.11.0
+websocket-client>=1.6.0
+requests>=2.31.0
+
+# ── Automated Testing ────────────────────────────────────────────────────
+pytest>=8.0.0
+httpx>=0.27.0

@@ -1,0 +1,130 @@
+/* RoadSense AI — Login page (T6.1). Classes prefixed rs-login-. */
+
+.rs-login {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+  background: var(--rs-bg);
+  color: var(--rs-text);
+  font-family: var(--rs-font);
+}
+
+/* ── Brand side ─────────────────────────────────────────────────────────── */
+.rs-login-brand {
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid var(--rs-line);
+  background:
+    radial-gradient(700px 420px at 75% 20%, rgba(47, 128, 255, 0.22), transparent 70%),
+    radial-gradient(520px 380px at 20% 90%, rgba(34, 211, 238, 0.10), transparent 70%),
+    var(--rs-bg-2);
+}
+.rs-login-brand__road { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.85; }
+.rs-login-brand::after { /* keeps the copy readable over the road art */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, rgba(5, 11, 26, 0.92) 0%, rgba(5, 11, 26, 0.6) 55%, rgba(5, 11, 26, 0.25) 100%);
+}
+.rs-login-brand__inner {
+  position: relative; z-index: 1;
+  height: 100%;
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--rs-s10);
+  padding: var(--rs-s10) clamp(1.5rem, 5vw, 4.5rem);
+}
+.rs-login-brand__logo { display: flex; align-items: center; gap: var(--rs-s3); }
+.rs-login-brand__mark { width: 44px; height: 44px; filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.35)); }
+.rs-login-brand__name { font-size: var(--rs-fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.rs-login-brand__name em,
+.rs-login-brand__headline em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--rs-blue-2), var(--rs-cyan));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.rs-login-brand__copy { max-width: 34rem; }
+.rs-login-brand__headline {
+  margin: var(--rs-s4) 0 var(--rs-s6);
+  font-size: clamp(1.7rem, 3.2vw, 2.6rem);
+  line-height: 1.12; font-weight: 820; letter-spacing: -0.03em;
+}
+.rs-login-brand__points { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rs-s3); }
+.rs-login-brand__points li {
+  display: flex; align-items: flex-start; gap: var(--rs-s3);
+  color: var(--rs-text-2); font-size: var(--rs-fs-md); line-height: 1.5;
+}
+.rs-login-brand__points svg {
+  width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--rs-cyan);
+}
+.rs-login-brand__foot { margin: 0; max-width: 34rem; color: var(--rs-text-3); line-height: 1.5; }
+
+/* ── Form side ──────────────────────────────────────────────────────────── */
+.rs-login-main {
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--rs-s8) var(--rs-s6);
+  background: radial-gradient(500px 360px at 50% 30%, rgba(47, 128, 255, 0.08), transparent 70%), var(--rs-bg);
+}
+.rs-login-card {
+  width: min(420px, 100%);
+  display: flex; flex-direction: column; gap: var(--rs-s5);
+  padding: var(--rs-s8);
+  border: 1px solid var(--rs-line-2);
+  border-radius: var(--rs-radius-lg);
+  background: linear-gradient(180deg, var(--rs-surface) 0%, rgba(12, 24, 48, 0.9) 100%);
+  box-shadow: var(--rs-shadow-lg);
+  position: relative;
+}
+.rs-login-card::before { /* lane highlight along the top edge */
+  content: ''; position: absolute; left: 24px; right: 24px; top: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rs-cyan), transparent); opacity: 0.7;
+}
+.rs-login-card__head { display: flex; flex-direction: column; gap: var(--rs-s2); }
+.rs-login-card__title { margin: 0; font-size: var(--rs-fs-xl); font-weight: 800; letter-spacing: -0.02em; }
+.rs-login-card__sub { margin: 0; color: var(--rs-text-2); font-size: var(--rs-fs-sm); line-height: 1.5; }
+.rs-login-card__error { margin: 0; }
+.rs-login-card__foot { margin: 0; color: var(--rs-text-3); line-height: 1.5; border-top: 1px solid var(--rs-line); padding-top: var(--rs-s4); }
+
+.rs-login-form { display: flex; flex-direction: column; gap: var(--rs-s4); }
+.rs-login-input { position: relative; display: flex; align-items: center; }
+.rs-login-input .rs-input { padding-left: 2.4rem; min-height: 44px; }
+.rs-login-input__field--toggle.rs-input { padding-right: 4.2rem; }
+.rs-login-input__icon {
+  position: absolute; left: 0.8rem; width: 17px; height: 17px; color: var(--rs-text-3); pointer-events: none;
+}
+.rs-login-input:focus-within .rs-login-input__icon { color: var(--rs-cyan); }
+.rs-login-input__toggle {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  min-height: 32px; padding: 0 0.7rem;
+  border: 1px solid transparent; border-radius: var(--rs-radius-sm);
+  background: transparent; color: var(--rs-text-2);
+  font: 650 var(--rs-fs-xs)/1 var(--rs-font); cursor: pointer;
+}
+.rs-login-input__toggle:hover { color: var(--rs-text); background: rgba(47, 128, 255, 0.1); }
+.rs-login-input__toggle:focus-visible { outline: none; box-shadow: var(--rs-focus); }
+.rs-login-form__submit { min-height: 46px; margin-top: var(--rs-s2); font-size: var(--rs-fs-md); }
+.rs-login-form__submit:focus-visible { outline: none; box-shadow: var(--rs-focus); }
+.rs-login-form__submit .rs-spinner { border-color: rgba(255, 255, 255, 0.35); border-top-color: #fff; }
+
+/* Owner request (D110): the headline sits in the middle of the left panel; the logo stays at the top. */
+@media (min-width: 961px) {
+  .rs-login-brand__inner { justify-content: flex-start; }
+  .rs-login-brand__copy { margin: auto; text-align: center; }
+  .rs-login-brand__copy .rs-eyebrow { justify-content: center; }
+  .rs-login-brand__headline { margin-bottom: 0; }
+  /* keeps the block optically centred: the logo row above takes the same space below */
+  .rs-login-brand__inner::after { content: ''; display: block; height: 44px; }
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .rs-login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .rs-login-brand { border-right: 0; border-bottom: 1px solid var(--rs-line); }
+  .rs-login-brand__inner { gap: var(--rs-s5); padding: var(--rs-s6) var(--rs-s6) var(--rs-s5); }
+  .rs-login-brand__headline { margin: var(--rs-s3) 0 var(--rs-s4); }
+  .rs-login-brand__foot { display: none; }
+}
+@media (max-width: 640px) {
+  .rs-login-brand__points { display: none; }
+  .rs-login-brand__headline { font-size: 1.35rem; margin-bottom: 0; }
+  .rs-login-brand__inner { padding: var(--rs-s5) var(--rs-s4); }
+  .rs-login-main { padding: var(--rs-s5) var(--rs-s4) var(--rs-s8); align-items: flex-start; }
+  .rs-login-card { padding: var(--rs-s5); }
+}

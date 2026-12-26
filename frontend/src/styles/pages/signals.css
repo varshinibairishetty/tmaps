@@ -1,0 +1,60 @@
+/* RoadSense AI — Signals page (SG2, F16). Virtual signal: it controls no real traffic light.
+   Classes prefixed rs-signals-. Colour is never the only cue: every lamp has its light written beside it. */
+
+.rs-signals-select { max-width: 420px; }
+
+.rs-signals-phase { margin: 0; font-size: var(--rs-fs-md); font-weight: 650; color: var(--rs-text); }
+
+.rs-signals-lanes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rs-s4);
+}
+@media (max-width: 700px) { .rs-signals-lanes { grid-template-columns: minmax(0, 1fr); } }
+
+.rs-signals-lane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rs-s2);
+  min-width: 0;
+  padding: var(--rs-s4);
+  background: var(--rs-surface);
+  border: 1px solid var(--rs-line);
+  border-radius: var(--rs-radius);
+}
+.rs-signals-lane.is-current { border-color: var(--rs-line-strong); background: var(--rs-surface-2); }
+
+.rs-signals-lane__head { display: flex; align-items: center; justify-content: space-between; gap: var(--rs-s2); min-width: 0; }
+.rs-signals-lane__name { margin: 0; font-size: var(--rs-fs-lg); font-weight: 750; color: var(--rs-text); }
+.rs-signals-lane__tag { font-size: var(--rs-fs-xs); color: var(--rs-text-2); }
+
+.rs-signals-lamps {
+  display: inline-flex;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: #03070F;
+}
+.rs-signals-lamp { width: 14px; height: 14px; border-radius: 50%; background: #1C2740; }
+.rs-signals-lamp--red.is-on { background: var(--rs-red); box-shadow: 0 0 10px var(--rs-red); }
+.rs-signals-lamp--yellow.is-on { background: var(--rs-amber); box-shadow: 0 0 10px var(--rs-amber); }
+.rs-signals-lamp--green.is-on { background: var(--rs-green); box-shadow: 0 0 10px var(--rs-green); }
+
+.rs-signals-light { margin: 0; font-size: var(--rs-fs-sm); font-weight: 650; color: var(--rs-text); }
+.rs-signals-line { margin: 0; font-size: var(--rs-fs-xs); color: var(--rs-text-2); line-height: 1.45; font-variant-numeric: tabular-nums; }
+
+.rs-signals-video, .rs-signals-novideo { aspect-ratio: 16 / 9; width: 100%; margin: 0; border-radius: var(--rs-radius); background: #03070F; }
+.rs-signals-video { position: relative; overflow: hidden; }
+.rs-signals-video video, .rs-signals-video svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.rs-signals-video rect { fill: none; stroke: var(--rs-amber); stroke-width: 2px; }
+.rs-signals-novideo, .rs-signals-video__loading {
+  display: grid; place-items: center; padding: var(--rs-s4); text-align: center;
+  font-size: var(--rs-fs-sm); color: var(--rs-text-2);
+}
+.rs-signals-video__loading { height: 100%; margin: 0; }
+.rs-signals-controls, .rs-signals-count { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rs-s2); }
+.rs-signals-controls .rs-select { flex: 1 1 180px; min-width: 0; }
+.rs-signals-count .rs-input { width: 110px; }
+
+.rs-signals-overrides { display: flex; flex-wrap: wrap; gap: var(--rs-s2); }

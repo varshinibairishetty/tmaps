@@ -1,0 +1,16 @@
+{
+  "name": "smart-traffic-ai-project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RoadSense AI — Multimodal Smart Traffic Management and Accident Risk Prediction System",
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "cd backend && npm test",
+    "test:backend": "cd backend && npm test",
+    "dev:backend": "cd backend && npm start",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build:frontend": "cd frontend && npm run build",
+    "build": "cd frontend && npm run build",
+    "smoke": "node scripts/e2e-smoke.mjs"
+  }
+}

@@ -1,0 +1,89 @@
+/* RoadSense AI — Analyses page (T6.2 redesign). Classes prefixed rs-analyses-. */
+
+/* Upload form */
+.rs-analyses-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: var(--rs-s5);
+  align-items: stretch;
+}
+.rs-analyses-form__media,
+.rs-analyses-form__fields { display: flex; flex-direction: column; gap: var(--rs-s4); min-width: 0; }
+/* Wide screens: the upload area is as tall as the fields, which sit in two columns. */
+.rs-analyses-form__media > .rs-analyses-drop { flex: 1; }
+@media (min-width: 1001px) {
+  .rs-analyses-form__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: var(--rs-s5); }
+  .rs-analyses-submit { padding-top: 1.55rem; }
+  .rs-analyses-message, .rs-analyses-form__fields > .rs-notice { grid-column: 1 / -1; }
+}
+
+.rs-analyses-drop { min-height: 180px; }
+.rs-analyses-drop__title { color: var(--rs-text); font-weight: 650; font-size: var(--rs-fs-sm); cursor: pointer; }
+.rs-analyses-drop.is-disabled { opacity: 0.5; cursor: not-allowed; }
+.rs-analyses-drop.is-disabled input[type='file'] { cursor: not-allowed; }
+
+.rs-analyses-file { display: flex; flex-direction: column; gap: var(--rs-s2); min-width: 0; }
+.rs-analyses-file__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rs-s2) var(--rs-s3); min-width: 0; }
+.rs-analyses-file__name {
+  display: flex; align-items: center; gap: var(--rs-s2); min-width: 0; max-width: 100%;
+  color: var(--rs-text); font-weight: 600; font-size: var(--rs-fs-sm);
+}
+.rs-analyses-file__name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-analyses-file__name svg { width: 16px; height: 16px; flex: none; color: var(--rs-cyan); }
+.rs-analyses-file .rs-error-text { margin: 0; }
+
+.rs-analyses-inline-error { gap: var(--rs-s2); }
+
+.rs-analyses-progress {
+  display: flex; flex-direction: column; gap: var(--rs-s2); align-items: flex-start;
+  padding: var(--rs-s3) var(--rs-s4);
+  border: 1px solid var(--rs-line-2); border-radius: var(--rs-radius);
+  background: var(--rs-bg-2);
+}
+.rs-analyses-progress .rs-progress { width: 100%; }
+.rs-analyses-progress__label { width: 100%; justify-content: space-between; font-size: var(--rs-fs-sm); color: var(--rs-text); font-variant-numeric: tabular-nums; }
+
+.rs-analyses-submit { display: flex; flex-direction: column; align-items: flex-start; gap: var(--rs-s2); }
+.rs-analyses-submit .rs-btn--primary { min-height: 42px; padding: 0 var(--rs-s5); }
+.rs-analyses-message:empty { display: none; }
+
+/* Jobs */
+.rs-analyses-panel-notice { padding: var(--rs-s4) var(--rs-s5) 0; }
+.rs-analyses-summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--rs-s2) var(--rs-s4);
+  padding: var(--rs-s3) var(--rs-s5);
+  border-bottom: 1px solid var(--rs-line);
+}
+.rs-analyses-summary__item { display: inline-flex; align-items: center; gap: 6px; }
+.rs-analyses-summary__n { font-weight: 700; color: var(--rs-text); font-variant-numeric: tabular-nums; }
+
+/* Places and dates may wrap, so the View and Delete buttons stay in view on a laptop screen. */
+.rs-analyses-table td { white-space: normal; }
+.rs-analyses-table .rs-analyses-status, .rs-analyses-table td.rs-analyses-open, .rs-analyses-video__name { white-space: nowrap; }
+.rs-analyses-video > span { display: block; max-width: 230px; }
+.rs-analyses-video__name { overflow: hidden; text-overflow: ellipsis; color: var(--rs-text); font-weight: 600; }
+.rs-analyses-video__id { font-size: var(--rs-fs-xs); color: var(--rs-text-3); }
+.rs-analyses-video .rs-analyses-error { white-space: normal; overflow-wrap: anywhere; font-size: var(--rs-fs-xs); }
+.rs-analyses-table tr.is-running td:first-child { box-shadow: inset 3px 0 0 var(--rs-amber); }
+.rs-analyses-table tr.is-failed td:first-child { box-shadow: inset 3px 0 0 var(--rs-red); }
+.rs-analyses-status { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.rs-analyses-status__lane { width: 84px; height: 4px; }
+.rs-analyses-open { text-align: right; }
+.rs-analyses-open .rs-btn + .rs-btn { margin-left: var(--rs-s2); }
+.rs-analyses-delete__name { color: var(--rs-text); font-weight: 650; overflow-wrap: anywhere; }
+.rs-analyses-open .rs-btn:focus-visible { outline: none; box-shadow: var(--rs-focus); }
+
+.rs-analyses-skeleton { padding: var(--rs-s4) var(--rs-s5); display: flex; flex-direction: column; gap: var(--rs-s4); }
+.rs-analyses-skeleton__row { display: flex; gap: var(--rs-s5); align-items: center; }
+.rs-analyses-skeleton__row .rs-skeleton { height: 14px; }
+
+.rs-analyses-spin { animation: rs-spin 0.8s linear infinite; }
+
+@media (max-width: 760px) {
+  .rs-analyses-form { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .rs-analyses-drop { min-height: 140px; padding: var(--rs-s4); }
+  .rs-analyses-summary { padding: var(--rs-s3) var(--rs-s4); }
+  .rs-analyses-panel-notice { padding: var(--rs-s3) var(--rs-s4) 0; }
+}

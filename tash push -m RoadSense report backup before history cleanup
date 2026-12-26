@@ -1,0 +1,9 @@
+* [33mb3a965d[m[33m ([m[1;31mfourth/main[m[33m, [m[1;31mfourth/HEAD[m[33m)[m Remove assistant configuration folder
+* [33m767ed59[m RoadSense AI - Multimodal AI-Based Smart Traffic Management and Accident Risk Prediction System (Hyderabad)
+* [33m11d47b6[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;32mbackup-before-removing-claude[m[33m)[m RoadSense AI final version: cleanup, docs, data sources and project report
+* [33ma2d7cc1[m chore: stop tracking private runtime data
+* [33m0157ad7[m chore: RoadSense AI baseline (T0.1)
+* [33mb194f79[m[33m ([m[1;31morigin/main[m[33m)[m Update traffic prediction and accident risk analysis system
+* [33m86ef612[m feat: complete enterprise smart traffic management system v1.0
+* [33mdefe33b[m Wire live map, camera feeds, and incident logs to backend data
+* [33m89f511f[m Complete MVP implementation with YOLO detection, Express backend, and React dashboard

@@ -1,0 +1,38 @@
+{
+  "dataset_id": "telangana-transport-road-accidents-state-yearly-totals",
+  "publisher": "Transport Department, Government of Telangana",
+  "table_title": "DETAILS OF ROAD ACCIDENTS IN TELANGANA",
+  "source_url": "https://www.transport.telangana.gov.in/html/statistics_accident.html",
+  "retrieved_on": "2026-12-17",
+  "source_last_modified": "2026-12-11",
+  "geographic_coverage": "Telangana state (all districts); not Hyderabad-specific",
+  "reporting_period": {
+    "from_year": 2014,
+    "to_year": 2024,
+    "basis": "Calendar year, January to December (as published)"
+  },
+  "fields": [
+    { "key": "accidents", "published_label": "No.of Accidents" },
+    { "key": "fatalities", "published_label": "No.of fatalities" },
+    { "key": "injuries", "published_label": "No.of Injuries" }
+  ],
+  "reuse_terms": "The source's copyright policy allows reproduction free of charge if reproduced accurately, not in a misleading context, and with the source prominently acknowledged.",
+  "reuse_terms_url": "https://www.transport.telangana.gov.in/html/copyright-policy.html",
+  "data_category": "official_published_aggregate",
+  "source_observations": [
+    "2024 injuries are published as 15,401, against 21,022 in 2023 (down 26.7%), while accidents rose from 22,903 to 25,934 (up 13.2%). This is shown exactly as published and has not been corrected or explained."
+  ],
+  "rows": [
+    { "year": 2014, "accidents": 20078, "fatalities": 6906, "injuries": 21636, "published_text": { "accidents": "20078", "fatalities": "6906", "injuries": "21636" } },
+    { "year": 2015, "accidents": 21252, "fatalities": 7110, "injuries": 22948, "published_text": { "accidents": "21252", "fatalities": "7110", "injuries": "22948" } },
+    { "year": 2016, "accidents": 22811, "fatalities": 7219, "injuries": 24217, "published_text": { "accidents": "22,811", "fatalities": "7,219", "injuries": "24,217" } },
+    { "year": 2017, "accidents": 22475, "fatalities": 6595, "injuries": 24017, "published_text": { "accidents": "22,475", "fatalities": "6,595", "injuries": "24,017" } },
+    { "year": 2018, "accidents": 22230, "fatalities": 6603, "injuries": 23613, "published_text": { "accidents": "22,230", "fatalities": "6,603", "injuries": "23,613" } },
+    { "year": 2019, "accidents": 21588, "fatalities": 6800, "injuries": 22265, "published_text": { "accidents": "21,588", "fatalities": "6,800", "injuries": "22,265" } },
+    { "year": 2020, "accidents": 19164, "fatalities": 6668, "injuries": 18745, "published_text": { "accidents": "19,164", "fatalities": "6,668", "injuries": "18,745" } },
+    { "year": 2021, "accidents": 21315, "fatalities": 7557, "injuries": 20107, "published_text": { "accidents": "21,315", "fatalities": "7,557", "injuries": "20,107" } },
+    { "year": 2022, "accidents": 21619, "fatalities": 7559, "injuries": 20209, "published_text": { "accidents": "21619", "fatalities": "7559", "injuries": "20209" } },
+    { "year": 2023, "accidents": 22903, "fatalities": 7660, "injuries": 21022, "published_text": { "accidents": "22903", "fatalities": "7660", "injuries": "21022" } },
+    { "year": 2024, "accidents": 25934, "fatalities": 7281, "injuries": 15401, "published_text": { "accidents": "25934", "fatalities": "7281", "injuries": "15401" } }
+  ]
+}
